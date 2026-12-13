@@ -1,0 +1,26 @@
+name: Compilar Amuleto de Plasmio
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet restore AmuletoDePlasmio.csproj
+      - run: dotnet build AmuletoDePlasmio.csproj -c Release --no-restore
+      - name: Preparar pacote Android
+        run: |
+          mkdir -p saida/AmuletoDePlasmio
+          cp bin/Release/netstandard2.1/AmuletoDePlasmio.dll saida/AmuletoDePlasmio/
+          cp -r Languages saida/AmuletoDePlasmio/
+          cp LEIAME-INSTALACAO.txt saida/LEIAME-INSTALACAO.txt
+          cd saida
+          zip -r ../AmuletoDePlasmio-Android.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AmuletoDePlasmio-Android
+          path: AmuletoDePlasmio-Android.zip
