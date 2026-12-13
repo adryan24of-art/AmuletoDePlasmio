@@ -1,0 +1,11 @@
+AMULETO DE PLASMIO — SILKSONG ANDROID
+
+Este repositorio contem o codigo-fonte do mod. O pacote instalavel so sera gerado se a compilacao do GitHub Actions terminar com sucesso.
+
+Dependencias: Needleforge 0.10.0, Silksong.I18N e as dependencias exigidas pelo Needleforge (BepInExPack, FsmUtil e SilksongPrepatcher).
+
+ATENCAO: a versao 1.2.0 do port Android nao identifica a versao interna do jogo. O projeto referencia Silksong.GameLibs 1.2.0-silksong1.0.30000; confirme se esse build interno corresponde ao jogo instalado.
+
+Quando o workflow gerar o artefato AmuletoDePlasmio-Android, importe a pasta AmuletoDePlasmio pelo menu Mods > Install a mod from a folder do launcher.
+
+Os PNGs da pasta Assets ainda precisam ser enviados ao repositorio antes de compilar; nao considere esta versao instalavel nem testada.
