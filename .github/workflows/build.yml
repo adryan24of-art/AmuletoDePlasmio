@@ -10,17 +10,39 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Conferir imagens obrigatórias
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d Assets
+          count=$(find Assets -maxdepth 1 -type f -name '*.png' | wc -l)
+          echo "Imagens PNG encontradas: $count"
+          if [ "$count" -lt 24 ]; then
+            echo "::error::Faltam imagens. Envie os 24 PNGs da pasta Assets/ antes de compilar."
+            exit 1
+          fi
       - run: dotnet restore AmuletoDePlasmio.csproj
       - run: dotnet build AmuletoDePlasmio.csproj -c Release --no-restore
-      - name: Preparar pacote Android
+      - name: Verificar recursos incorporados
+        shell: bash
         run: |
-          mkdir -p saida/AmuletoDePlasmio
-          cp bin/Release/netstandard2.1/AmuletoDePlasmio.dll saida/AmuletoDePlasmio/
-          cp -r Languages saida/AmuletoDePlasmio/
-          cp LEIAME-INSTALACAO.txt saida/LEIAME-INSTALACAO.txt
-          cd saida
-          zip -r ../AmuletoDePlasmio-Android.zip .
+          set -euo pipefail
+          dll="bin/Release/netstandard2.1/AmuletoDePlasmio.dll"
+          test -f "$dll"
+          strings "$dll" | grep -q 'Assets.'
+      - name: Preparar pacote Android
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf pacote
+          mkdir -p pacote/AmuletoDePlasmio
+          cp bin/Release/netstandard2.1/AmuletoDePlasmio.dll pacote/AmuletoDePlasmio/
+          cp -r Languages pacote/AmuletoDePlasmio/
+          cp LEIAME-INSTALACAO.txt pacote/
+          cd pacote
+          zip -qr ../AmuletoDePlasmio-Android.zip .
       - uses: actions/upload-artifact@v4
         with:
           name: AmuletoDePlasmio-Android
           path: AmuletoDePlasmio-Android.zip
+          if-no-files-found: error
