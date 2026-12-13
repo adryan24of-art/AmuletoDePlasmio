@@ -10,15 +10,36 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Conferir imagens obrigatórias
+      - name: Preparar imagens
         shell: bash
         run: |
           set -euo pipefail
-          test -d Assets
+          if [ ! -d Assets ] || [ "$(find Assets -maxdepth 1 -type f -name '*.png' | wc -l)" -lt 24 ]; then
+            mkdir -p /tmp/amuleto-assets
+            found=0
+            for archive in ./*.zip; do
+              [ -f "$archive" ] || continue
+              unzip -oq "$archive" -d /tmp/amuleto-assets
+              candidate=$(find /tmp/amuleto-assets -type d -name Assets | while read -r dir; do
+                count=$(find "$dir" -maxdepth 1 -type f -name '*.png' | wc -l)
+                if [ "$count" -ge 24 ]; then echo "$dir"; break; fi
+              done)
+              if [ -n "$candidate" ]; then
+                rm -rf Assets
+                cp -r "$candidate" Assets
+                found=1
+                break
+              fi
+            done
+            if [ "$found" -ne 1 ]; then
+              echo "::error::Não encontrei 24 PNGs na pasta Assets nem dentro de um ZIP enviado."
+              exit 1
+            fi
+          fi
           count=$(find Assets -maxdepth 1 -type f -name '*.png' | wc -l)
           echo "Imagens PNG encontradas: $count"
           if [ "$count" -lt 24 ]; then
-            echo "::error::Faltam imagens. Envie os 24 PNGs da pasta Assets/ antes de compilar."
+            echo "::error::Faltam imagens na pasta Assets."
             exit 1
           fi
       - run: dotnet restore AmuletoDePlasmio.csproj
